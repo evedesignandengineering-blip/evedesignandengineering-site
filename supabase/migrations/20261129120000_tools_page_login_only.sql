@@ -1,5 +1,5 @@
--- Tools page is login only. The tool list no longer ships in tools.html; it is stored here
--- and returned only to a signed-in account that EVE has approved (Admin, or approved
+-- The approved-account part of the tools page is not in tools.html; it is stored here
+-- and returned only to a signed-in account that EVE has approved (Admin, or approved Poles & Wires,
 -- LVDesign Web or Create Quote access). Open sign-up alone is not enough.
 create table if not exists public.site_private_content (
   key text primary key,
@@ -13,7 +13,7 @@ create or replace function public.site_tools_page() returns text language plpgsq
 declare h text;
 begin
   if auth.uid() is null then raise exception 'Sign in to view this page.' using errcode = '28000'; end if;
-  if not (lvd_private.has_access() or qfd_private.has_access()) then
+  if not (pnw_private.has_access() or qfd_private.has_access()) then
     raise exception 'This account has not been approved for EVE tools.' using errcode = '42501';
   end if;
   select c.html into h from public.site_private_content c where c.key = 'tools';
